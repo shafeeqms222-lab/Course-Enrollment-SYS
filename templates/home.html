@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CourseFlow – Clean Course Enrollment</title>
+  <!-- Bootstrap 5 & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f9fafc;
+      color: #1e1e2f;
+    }
+    h1, h2, h3, h4, h5 { font-weight: 600; letter-spacing: -0.02em; }
+    .navbar { padding: 1rem 0; background: #ffffffcc; backdrop-filter: blur(10px); box-shadow: 0 4px 20px rgba(0,0,0,0.02); }
+    .navbar-brand { font-weight: 700; font-size: 1.8rem; color: #0b3b5c; }
+    .navbar-brand span { color: #2a7faa; }
+    .nav-link { font-weight: 500; color: #1e1e2f; margin: 0 0.5rem; }
+    .nav-link:hover, .nav-link.active { color: #2a7faa; }
+    .btn-primary {
+      background: #0b3b5c; border: none; border-radius: 40px; padding: 0.6rem 1.8rem;
+      font-weight: 500; transition: all 0.2s; box-shadow: 0 6px 14px rgba(11,59,92,0.15);
+    }
+    .btn-primary:hover { background: #2a7faa; transform: translateY(-2px); }
+    .btn-outline-accent {
+      border: 1.5px solid #0b3b5c; border-radius: 40px; padding: 0.5rem 1.8rem;
+      font-weight: 500; color: #0b3b5c; background: transparent;
+    }
+    .btn-outline-accent:hover { background: #0b3b5c; color: white; }
+    .hero-section {
+      padding: 6rem 0 4rem; background: linear-gradient(145deg, #f0f7fe 0%, #e9f0fa 100%);
+      border-radius: 0 0 60px 60px;
+    }
+    .hero-title { font-size: 3.2rem; line-height: 1.2; margin-bottom: 1.5rem; color: #0b3b5c; }
+    .hero-para { font-size: 1.2rem; color: #2c3e50; max-width: 600px; margin-bottom: 2rem; }
+    .section-title { font-size: 2.3rem; margin-bottom: 1rem; color: #0b3b5c; }
+    .section-sub { color: #5b6f82; margin-bottom: 2.5rem; }
+    .course-card {
+      background: white; border-radius: 24px; padding: 1.5rem; box-shadow: 0 12px 30px rgba(0,0,0,0.04);
+      transition: all 0.2s; border: 1px solid #edf2f7; height: 100%;
+    }
+    .course-card:hover { transform: translateY(-6px); box-shadow: 0 20px 35px rgba(11,59,92,0.08); }
+    .course-img { border-radius: 18px; width: 100%; height: 180px; object-fit: cover; margin-bottom: 1.5rem; }
+    .teacher-pill { display: flex; align-items: center; gap: 0.75rem; margin: 1rem 0; }
+    .teacher-pill img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+    .rating { color: #f8b84a; letter-spacing: 2px; margin-bottom: 0.5rem; }
+    .price-tag { font-weight: 700; color: #0b3b5c; font-size: 1.5rem; }
+    .enroll-btn-sm { border-radius: 30px; padding: 0.4rem 1.5rem; }
+    .teacher-card {
+      background: white; border-radius: 20px; padding: 1.5rem; text-align: center;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.02); border: 1px solid #edf2f7;
+    }
+    .teacher-card img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 1rem; }
+    .footer { background: #0b1c2b; color: #d0dfec; padding: 3rem 0 1.5rem; margin-top: 3rem; }
+    .footer a { color: #b6cddf; text-decoration: none; }
+    .footer a:hover { color: white; }
+    .stats-badge { background: white; border-radius: 100px; padding: 0.25rem 1rem; display: inline-block; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
+    .page-header { background: #eef3fa; padding: 3rem 0; border-radius: 0 0 40px 40px; margin-bottom: 3rem; }
+    .enroll-sidebar { background: white; border-radius: 24px; padding: 2rem; box-shadow: 0 15px 30px rgba(0,0,0,0.03); border: 1px solid #eef2f6; }
+    .accordion-button:not(.collapsed) { background: #f0f7fe; color: #0b3b5c; }
+    .contact-box { background: white; border-radius: 24px; padding: 2.5rem; box-shadow: 0 15px 30px rgba(0,0,0,0.02); }
+    .form-control, .form-select { border-radius: 16px; padding: 0.8rem 1.2rem; border: 1px solid #dee7ef; }
+    .form-control:focus { border-color: #2a7faa; box-shadow: 0 0 0 3px rgba(42,127,170,0.2); }
+    .map-placeholder { border-radius: 24px; background: #d9e2ec; height: 240px; width: 100%; display: flex; align-items: center; justify-content: center; color: #2a4e6b; }
+  </style>
+</head>
+<body>
+
+<!-- Simple Navigation -->
+<nav class="navbar navbar-expand-lg sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="index.html">Course<span>Flow</span></a>
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarMain">
+      <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link active" href="index.html">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="courses.html">Courses</a></li>
+        <li class="nav-item"><a class="nav-link" href="teachers.html">Teachers</a></li>
+        <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+      </ul>
+      <a href="courses.html" class="btn btn-primary"><i class="bi bi-search me-1"></i> Find courses</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HOMEPAGE (index.html) -->
+<section class="hero-section" id="home">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-6">
+        <h1 class="hero-title">Learn without limits.<br>Enroll in minutes.</h1>
+        <p class="hero-para">Clean, simple course enrollment. Start building skills with top instructors — flexible, structured, and straightforward.</p>
+        <div class="d-flex gap-3 flex-wrap">
+          <a href="courses.html" class="btn btn-primary btn-lg px-4 py-3">Explore courses</a>
+          <a href="contact.html" class="btn btn-outline-accent btn-lg px-4 py-3">Talk to us</a>
+        </div>
+        <div class="mt-5 d-flex gap-4">
+          <div><span class="stats-badge"><i class="bi bi-people-fill me-1"></i> 6,200+ learners</span></div>
+          <div><span class="stats-badge"><i class="bi bi-journal-bookmark-fill me-1"></i> 40+ courses</span></div>
+        </div>
+      </div>
+      <div class="col-lg-6 mt-5 mt-lg-0 text-center">
+        <img src="https://placecats.com/600/450?random=1" alt="learning illustration" class="img-fluid rounded-5 shadow-lg" style="max-height: 400px; object-fit: cover;">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured courses preview -->
+<section class="container py-5 my-4">
+  <div class="d-flex justify-content-between align-items-end mb-4">
+    <div>
+      <h2 class="section-title">Featured courses</h2>
+      <p class="section-sub">Start your journey with these popular picks</p>
+    </div>
+    <a href="courses.html" class="btn btn-outline-accent">All courses <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div class="row g-4">
+    <!-- course card 1 -->
+    <div class="col-md-6 col-lg-4">
+      <div class="course-card">
+        <img src="https://placecats.com/400/240?random=2" alt="Web Dev" class="course-img">
+        <span class="badge bg-light text-dark mb-2 px-3 py-2 rounded-pill">Development</span>
+        <h4 class="h5 fw-bold">Complete Web Development Bootcamp</h4>
+        <div class="teacher-pill">
+          <img src="https://placecats.com/100/100?random=3" alt="teacher">
+          <div><strong>Elena Park</strong><br><small class="text-secondary">Senior developer</small></div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="price-tag">$89</span>
+          <a href="course-detail.html" class="btn btn-primary enroll-btn-sm">Enroll</a>
+        </div>
+      </div>
+    </div>
+    <!-- course card 2 -->
+    <div class="col-md-6 col-lg-4">
+      <div class="course-card">
+        <img src="https://placecats.com/400/241?random=4" alt="Data Science" class="course-img">
+        <span class="badge bg-light text-dark mb-2 px-3 py-2 rounded-pill">Data</span>
+        <h4 class="h5 fw-bold">Data Science & Machine Learning A-Z</h4>
+        <div class="teacher-pill">
+          <img src="https://placecats.com/100/101?random=5" alt="teacher">
+          <div><strong>Dr. James Liu</strong><br><small class="text-secondary">Data scientist</small></div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="price-tag">$109</span>
+          <a href="course-detail.html" class="btn btn-primary enroll-btn-sm">Enroll</a>
+        </div>
+      </div>
+    </div>
+    <!-- course card 3 -->
+    <div class="col-md-6 col-lg-4">
+      <div class="course-card">
+        <img src="https://placecats.com/400/242?random=6" alt="UI Design" class="course-img">
+        <span class="badge bg-light text-dark mb-2 px-3 py-2 rounded-pill">Design</span>
+        <h4 class="h5 fw-bold">UI/UX Design Masterclass</h4>
+        <div class="teacher-pill">
+          <img src="https://placecats.com/100/102?random=7" alt="teacher">
+          <div><strong>Maya Rodriguez</strong><br><small class="text-secondary">Product designer</small></div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="price-tag">$79</span>
+          <a href="course-detail.html" class="btn btn-primary enroll-btn-sm">Enroll</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Teachers preview -->
+<section class="container py-5 my-3">
+  <div class="text-center mb-5">
+    <h2 class="section-title">Learn from experts</h2>
+    <p class="section-sub mx-auto" style="max-width: 600px;">Our instructors bring real-world experience and a passion for teaching.</p>
+  </div>
+  <div class="row g-4">
+    <div class="col-md-4">
+      <div class="teacher-card">
+        <img src="https://placecats.com/200/200?random=8" alt="teacher">
+        <h5>Elena Park</h5>
+        <p class="text-secondary">Web Development</p>
+        <a href="teachers.html" class="btn btn-outline-accent w-100 mt-2">View profile</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="teacher-card">
+        <img src="https://placecats.com/200/201?random=9" alt="teacher">
+        <h5>Dr. James Liu</h5>
+        <p class="text-secondary">Data Science</p>
+        <a href="teachers.html" class="btn btn-outline-accent w-100 mt-2">View profile</a>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="teacher-card">
+        <img src="https://placecats.com/200/202?random=10" alt="teacher">
+        <h5>Maya Rodriguez</h5>
+        <p class="text-secondary">UI/UX Design</p>
+        <a href="teachers.html" class="btn btn-outline-accent w-100 mt-2">View profile</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- simple CTA -->
+<section class="container py-5 my-4 text-center">
+  <div class="p-5 rounded-5" style="background: #e4eef9;">
+    <h2 class="mb-3">Ready to start learning?</h2>
+    <p class="mb-4">Join thousands of learners and upgrade your skills today.</p>
+    <a href="courses.html" class="btn btn-primary btn-lg px-5">Browse courses</a>
+  </div>
+</section>
+
+<!-- COURSES PAGE (courses.html) -->
+<section class="page-header" id="courses-page">
+  <div class="container">
+    <h1 class="display-5 fw-bold">All Courses</h1>
+    <p class="lead">Simple, practical courses to boost your career.</p>
+  </div>
+</section>
+
+<section class="container pb-5">
+  <div class="row g-4">
+    <!-- course item 1 -->
+    <div class="col-md-6 col-lg-4">
+      <div class="course-card">
+        <img src="https://placecats.com/400/300?random=11" class="course-img" alt="js">
+        <span class="badge bg-light text-dark mb-2 px-3 py-2">Development</span>
+        <h4>JavaScript – The Complete Guide</h4>
+        <div class="teacher-pill"><img src="https://placecats.com/100/103?random=12"><span>David Chen</span></div>
+        <div class="d-flex justify-content-between"><span class="price-tag">$79</span><a href="course-detail.html" class="btn btn-primary btn-sm">Enroll</a></div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="course-card">
+        <img src="https://placecats.com/400/301?random=13" class="course-img" alt="python">
+        <span class="badge bg-light text-dark mb-2 px-3 py-2">Data</span>
+        <h4>Python for Data Analysis</h4>
+        <div class="teacher-pill"><img src="https://placecats.com/100/104?random=14"><span>Sarah Johnson</span></div>
+        <div class="d-flex justify-content-between"><span class="price-tag">$94</span><a href="course-detail.html" class="btn btn-primary btn-sm">Enroll</a></div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="course-card">
+        <img src="https://placecats.com/400/302?random=15" class="course-img" alt="react">
+        <span class="badge bg-light text-dark mb-2 px-3 py-2">Frontend</span>
+        <h4>React & Next.js Mastery</h4>
+        <div class="teacher-pill"><img src="https://placecats.com/100/105?random=16"><span>Elena Park</span></div>
+        <div class="d-flex justify-content-between"><span class="price-tag">$99</span><a href="course-detail.html" class="btn btn-primary btn-sm">Enroll</a></div>
+      </div>
+    </div>
+    <div class="col-md-6 col-lg-4">
+      <div class="course-card">
+        <img src="https://placecats.com/400/303?random=17" class="course-img" alt="ux">
+        <span class="badge bg-light text-dark mb-2 px-3 py-2">Design</span>
+        <h4>Figma UI/UX Design</h4>
+        <div class="teacher-pill"><img src="https://placecats.com/100/106?random=18"><span>Maya Rodriguez</span></div>
+        <div class="d-flex justify-content-between"><span class="price-tag">$69</span><a href="course-detail.html" class="btn btn-primary btn-sm">Enroll</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COURSE DETAIL PAGE (course-detail.html) -->
+<section class="page-header" id="course-detail">
+  <div class="container">
+    <h1 class="display-5 fw-bold">Complete Web Development Bootcamp</h1>
+    <div class="d-flex gap-3 mt-2"><span><i class="bi bi-star-fill text-warning"></i> 4.8 (1.2k ratings)</span><span><i class="bi bi-people"></i> 3,400 students</span></div>
+  </div>
+</section>
+<section class="container pb-5">
+  <div class="row">
+    <div class="col-lg-8">
+      <img src="https://placecats.com/900/400?random=19" class="img-fluid rounded-4 mb-4" alt="course cover">
+      <h3>About this course</h3>
+      <p>This bootcamp takes you from beginner to job-ready. You'll build real projects, learn HTML, CSS, JavaScript, React, and backend with Node. By the end, you'll have a portfolio and the confidence to apply for developer roles.</p>
+      <div class="accordion mt-4" id="curriculumAccordion">
+        <div class="accordion-item border-0 shadow-sm mb-3 rounded-4">
+          <h2 class="accordion-header"><button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#module1">Module 1: HTML & CSS fundamentals</button></h2>
+          <div id="module1" class="accordion-collapse collapse show" data-bs-parent="#curriculumAccordion"><div class="accordion-body">5 lessons • 2h 30min</div></div>
+        </div>
+        <div class="accordion-item border-0 shadow-sm mb-3 rounded-4">
+          <h2 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#module2">Module 2: JavaScript deep dive</button></h2>
+          <div id="module2" class="accordion-collapse collapse" data-bs-parent="#curriculumAccordion"><div class="accordion-body">8 lessons • 5h</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="enroll-sidebar">
+        <div class="price-tag mb-3">$89.00</div>
+        <ul class="list-unstyled mb-4">
+          <li class="mb-2"><i class="bi bi-clock me-2"></i> 32 hours on-demand video</li>
+          <li class="mb-2"><i class="bi bi-file-text me-2"></i> 12 articles, 6 projects</li>
+          <li class="mb-2"><i class="bi bi-phone me-2"></i> Mobile & TV access</li>
+          <li><i class="bi bi-award me-2"></i> Certificate of completion</li>
+        </ul>
+        <button class="btn btn-primary w-100 py-3 mb-3"><i class="bi bi-cart-plus me-2"></i>Enroll now</button>
+        <button class="btn btn-outline-accent w-100"><i class="bi bi-heart me-1"></i> Wishlist</button>
+        <hr class="my-4">
+        <h6>Instructor</h6>
+        <div class="d-flex align-items-center mt-2">
+          <img src="https://placecats.com/60/60?random=20" class="rounded-circle me-3" width="48">
+          <div><strong>Elena Park</strong><br>Senior Full-stack Developer</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEACHERS PAGE -->
+<section class="page-header">
+  <div class="container">
+    <h1 class="display-5 fw-bold">Our Teachers</h1>
+    <p class="lead">Experienced mentors dedicated to your success.</p>
+  </div>
+</section>
+<section class="container pb-5">
+  <div class="row g-4">
+    <div class="col-md-6 col-lg-3">
+      <div class="teacher-card"><img src="https://placecats.com/200/203?random=21"><h5>Elena Park</h5><p>Web dev, React</p><span class="badge bg-light">12 courses</span></div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="teacher-card"><img src="https://placecats.com/200/204?random=22"><h5>Dr. James Liu</h5><p>Data science</p><span class="badge bg-light">8 courses</span></div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="teacher-card"><img src="https://placecats.com/200/205?random=23"><h5>Maya Rodriguez</h5><p>UI/UX Design</p><span class="badge bg-light">10 courses</span></div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+      <div class="teacher-card"><img src="https://placecats.com/200/206?random=24"><h5>David Chen</h5><p>JavaScript, Node</p><span class="badge bg-light">9 courses</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT PAGE -->
+<section class="page-header">
+  <div class="container">
+    <h1 class="display-5 fw-bold">Contact us</h1>
+    <p class="lead">Questions? We're here to help you enroll and learn.</p>
+  </div>
+</section>
+<section class="container pb-5">
+  <div class="row g-5">
+    <div class="col-lg-6">
+      <div class="contact-box">
+        <h3 class="mb-4">Send a message</h3>
+        <form>
+          <div class="mb-3"><input type="text" class="form-control" placeholder="Full name"></div>
+          <div class="mb-3"><input type="email" class="form-control" placeholder="Email address"></div>
+          <div class="mb-3"><textarea class="form-control" rows="4" placeholder="How can we help?"></textarea></div>
+          <button class="btn btn-primary w-100 py-3">Send message</button>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="contact-box h-100 d-flex flex-column">
+        <h3>Other ways</h3>
+        <p><i class="bi bi-envelope me-2"></i> hello@courseflow.demo</p>
+        <p><i class="bi bi-telephone me-2"></i> +1 (800) 456-7890</p>
+        <div class="map-placeholder mt-3"><i class="bi bi-geo-alt me-2"></i> 123 Learning St, San Francisco</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="row">
+      <div class="col-md-5">
+        <h4 class="text-white">CourseFlow</h4>
+        <p>Clean and simple course enrollment. Learn at your own pace with top instructors.</p>
+      </div>
+      <div class="col-md-3">
+        <h6>Explore</h6>
+        <ul class="list-unstyled"><li><a href="courses.html">Courses</a></li><li><a href="teachers.html">Teachers</a></li><li><a href="contact.html">Contact</a></li></ul>
+      </div>
+      <div class="col-md-4">
+        <h6>Stay updated</h6>
+        <div class="input-group"><input type="text" class="form-control" placeholder="Email"><button class="btn btn-outline-light">Subscribe</button></div>
+      </div>
+    </div>
+    <hr class="opacity-25 mt-4">
+    <p class="text-center mb-0">© 2025 CourseFlow — clean course enrollment demo</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Simple multi-page simulation via visible sections (clean showcase) -->
+<script>
+  (function(){
+    // just a helper: we display all sections as a demo, but you can toggle with ?page=
+    // For simplicity, we show everything as a unified scrolling demo.
+    console.log('Clean Course Enrollment – based on Edubin template');
+  })();
+</script>
+</body>
+</html>
